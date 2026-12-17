@@ -237,15 +237,15 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script>
   // PASTE YOUR DEPLOYED GOOGLE APPS SCRIPT /exec URL HERE:
-  const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/1vPKm57artwbxFGorMOcSgt-9A3stRW-BXiy-r8kybWEE9NwbwDD4vbH0/exec';
+  const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec';
 
   const STORAGE_KEYS = {
-    META: 'HCRP_CFRM_OFFLINE_META_V2',
+    META: 'HCRP_CFRM_OFFLINE_META_V3',
     RECORDS: 'HCRP_CFRM_OFFLINE_RECORDS_V1',
     AUTO_SYNC: 'HCRP_CFRM_AUTO_SYNC_V1'
   };
 
-  // Built-in fallback matching your Reference_Dropdowns (Cols D, E, F) until synced online
+  // Built-in fallback matching Reference_Dropdowns (Cols D, E, F) until synced online
   const DEFAULT_LOCATIONS = [
     { district: "Cox's Bazar", upazila: 'Ukhiya', camp: 'Camp 2E' },
     { district: "Cox's Bazar", upazila: 'Ukhiya', camp: 'Camp 2W' },
@@ -265,8 +265,8 @@
   const FCN_REGEX = /^\d{6}[A-Za-z]?$/;
 
   const KOBO_QUESTIONS = [
-    { key: 'reportingByName', label: '1. Reporting by (Name)', type: 'reporter_autocomplete', required: true, hint: 'Start typing to pick from the User list, or type a new name if not listed.' },
-    { key: 'reportingByRole', label: '2. Reporting by (Role)', type: 'text', required: true, hint: 'Auto-filled when selected from User list; you can edit it anytime.' },
+    { key: 'reportingByName', label: '1. Reporting by (Name)', type: 'reporter_autocomplete', required: true, hint: 'Start typing to pick from User list (Col B), or type a new name if not listed.' },
+    { key: 'reportingByRole', label: '2. Reporting by (Role)', type: 'text', required: true, hint: 'Auto-filled from User list (Col C) when selected; you can edit it anytime.' },
     { key: 'channelUsed', label: '3. Channel Used', type: 'select', dropdownKey: 'Channel Used', required: true, hint: 'Tap an option to select.' },
     { key: 'dateReported', label: '4. Date Reported', type: 'date', required: true, hint: 'Select the date this feedback/incident was reported.' },
     { key: 'dateOfIncident', label: '5. Date of Incident', type: 'date_max_today', required: true, hint: 'Select the incident date (cannot be a future date).' },
@@ -424,10 +424,12 @@
           localStorage.setItem(STORAGE_KEYS.META, JSON.stringify(LOCAL_META));
           document.getElementById('lastMetaSyncNote').innerText = `Lists synced: ${LOCAL_META.lastSync}`;
           if (!silent) alert('Dropdowns, Locations, and Staff list synced for offline use.');
+        } else if (!silent) {
+          alert('Sync response error. Please check your GAS_WEB_APP_URL deployment.');
         }
       })
       .catch(() => {
-        if (!silent) alert('Could not reach server. Using cached lists.');
+        if (!silent) alert('Could not reach server. Check your GAS_WEB_APP_URL and internet connection.');
       });
   }
 
@@ -468,12 +470,16 @@
     if (!q) return;
     if (['text', 'date', 'date_max_today', 'textarea', 'fcn', 'reporter_autocomplete'].includes(q.type)) {
       const el = document.getElementById('koboActiveInput');
-      if (el) CURRENT_ANSWERS[q.key] = q.type === 'fcn' ? el.value.trim().toUpperCase() : el.value;
+      if (el) {
+        CURRENT_ANSWERS[q.key] = q.type === 'fcn'
+          ? el.value.replace(/\s+/g, '').replace(/[^0-9A-Za-z]/g, '').toUpperCase().slice(0, 7)
+          : el.value;
+      }
     }
   }
 
   function validateQuestionValue(q, rawValue) {
-    const v = String(rawValue || '').trim();
+    const v = String(rawValue || '').replace(/\s+/g, ' ').trim();
     if (q.required && !v) {
       return `"${q.label}" is mandatory. Please answer before moving forward (or tap Save icon to save a Draft).`;
     }
@@ -484,8 +490,9 @@
       }
     }
     if (q.type === 'fcn' && v) {
-      if (!FCN_REGEX.test(v)) {
-        return 'FCN Number must be either 6 digits (e.g., 123456) or 6 digits followed by 1 letter (e.g., 123456A).';
+      const fcnClean = v.replace(/\s+/g, '').toUpperCase();
+      if (!FCN_REGEX.test(fcnClean)) {
+        return 'FCN Number must be exactly 6 digits (e.g., 123456) or 6 digits followed by 1 letter (e.g., 123456A).';
       }
     }
     return null;
@@ -514,7 +521,6 @@
       <div class="kobo-q-hint">${q.hint}</div>
     `;
 
-    // 1. Reporting by (Name) — Autocomplete from User list + allow typing new
     if (q.type === 'reporter_autocomplete') {
       bodyHtml += `
         <input type="text" id="koboActiveInput" class="form-control kobo-input-lg"
@@ -530,21 +536,17 @@
       return;
     }
 
-    // 2. Standard text
     if (q.type === 'text') {
       bodyHtml += `<input type="text" id="koboActiveInput" class="form-control kobo-input-lg" placeholder="Tap here to write..." value="${escapeHtml(val)}">`;
     }
-    // 3. Date
     else if (q.type === 'date') {
       bodyHtml += `<input type="date" id="koboActiveInput" class="form-control kobo-input-lg" value="${escapeHtml(val)}">`;
     }
-    // 4. Date of Incident (<= today)
     else if (q.type === 'date_max_today') {
       const today = getTodayISO();
       bodyHtml += `<input type="date" id="koboActiveInput" class="form-control kobo-input-lg" max="${today}" value="${escapeHtml(val)}">
         <div class="small text-muted mt-2"><i class="bi bi-info-circle me-1"></i>Maximum allowed date: <strong>${today}</strong></div>`;
     }
-    // 5. FCN Number (6 digits or 6 digits + 1 letter)
     else if (q.type === 'fcn') {
       bodyHtml += `
         <input type="text" id="koboActiveInput" class="form-control kobo-input-lg text-uppercase"
@@ -557,21 +559,17 @@
       if (val) validateFcnLive(document.getElementById('koboActiveInput'));
       return;
     }
-    // 6. Textarea
     else if (q.type === 'textarea') {
       bodyHtml += `<textarea id="koboActiveInput" class="form-control kobo-input-lg" rows="5" placeholder="Write detailed description here...">${escapeHtml(val)}</textarea>`;
     }
-    // 7. Standard Dropdown Select
     else if (q.type === 'select') {
       const options = (LOCAL_META.dropdowns && LOCAL_META.dropdowns[q.dropdownKey]) || [];
       bodyHtml += renderOptionList(q.key, options, val, q.dropdownKey);
     }
-    // 8. Cascading District
     else if (q.type === 'loc_district') {
       const options = uniqueValues(getLocationRows().map(r => r.district));
       bodyHtml += renderLocationOptionList('district', options, val, 'District');
     }
-    // 9. Cascading Upazila (filtered by District)
     else if (q.type === 'loc_upazila') {
       const dist = CURRENT_ANSWERS.district;
       const rows = getLocationRows().filter(r => !dist || r.district === dist);
@@ -579,7 +577,6 @@
       bodyHtml += (dist ? `<div class="small text-primary mb-2">Showing Upazilas for <strong>${escapeHtml(dist)}</strong></div>` : '') +
         renderLocationOptionList('upazila', options, val, 'Upazila');
     }
-    // 10. Cascading Camp (filtered by District + Upazila)
     else if (q.type === 'loc_camp') {
       const dist = CURRENT_ANSWERS.district;
       const upz = CURRENT_ANSWERS.upazila;
@@ -588,7 +585,6 @@
       bodyHtml += (upz ? `<div class="small text-primary mb-2">Showing Camps for <strong>${escapeHtml(upz)}</strong>${dist ? ` (${escapeHtml(dist)})` : ''}</div>` : '') +
         renderLocationOptionList('camp', options, val, 'Camp');
     }
-    // 11. Assigned Person / Focal (Verifier) — Search-as-you-type autocomplete
     else if (q.type === 'focal_select') {
       bodyHtml += `
         <div class="input-group mb-2">
@@ -607,7 +603,6 @@
       renderFocalSuggestions(FOCAL_SEARCH_TERM || val);
       return;
     }
-    // 12. Summary / Finalize Review Screen
     else if (q.type === 'summary') {
       const invalidItems = getInvalidQuestions();
       const reviewRows = KOBO_QUESTIONS
@@ -686,7 +681,6 @@
     const prev = CURRENT_ANSWERS[key];
     CURRENT_ANSWERS[key] = value;
 
-    // Reset child location fields when parent changes to avoid mismatched combinations
     if (key === 'district' && prev !== value) {
       CURRENT_ANSWERS.upazila = '';
       CURRENT_ANSWERS.camp = '';
@@ -748,7 +742,7 @@
   function pickReporterStaff(name, designation) {
     CURRENT_ANSWERS.reportingByName = name;
     if (designation) {
-      CURRENT_ANSWERS.reportingByRole = designation; // Autofill Role (remains editable on Step 2)
+      CURRENT_ANSWERS.reportingByRole = designation; // Autofill Role from Col C (editable on Step 2)
     }
     const inp = document.getElementById('koboActiveInput');
     if (inp) inp.value = name;
@@ -758,23 +752,25 @@
     if (note) note.innerHTML = `<i class="bi bi-check-circle-fill me-1"></i>Selected from User list. Role auto-filled as: <strong>${escapeHtml(designation || '—')}</strong> (editable on next step).`;
   }
 
-  /* ================= 5. FCN LIVE VALIDATION ================= */
+  /* ================= 5. FCN HARDENED LIVE VALIDATION ================= */
   function validateFcnLive(el) {
     if (!el) return;
-    const v = el.value.trim().toUpperCase();
-    CURRENT_ANSWERS.fcnNumber = v;
+    const cleaned = el.value.replace(/\s+/g, '').replace(/[^0-9A-Za-z]/g, '').toUpperCase().slice(0, 7);
+    if (el.value !== cleaned) el.value = cleaned;
+
+    CURRENT_ANSWERS.fcnNumber = cleaned;
     const fb = document.getElementById('fcnLiveFeedback');
     if (!fb) return;
 
-    if (!v) {
+    if (!cleaned) {
       fb.innerHTML = '<span class="text-muted">Optional — leave blank if not applicable.</span>';
       el.classList.remove('is-invalid', 'is-valid');
-    } else if (FCN_REGEX.test(v)) {
+    } else if (FCN_REGEX.test(cleaned)) {
       fb.innerHTML = '<span class="text-success fw-semibold"><i class="bi bi-check-circle-fill me-1"></i>Valid FCN format.</span>';
       el.classList.remove('is-invalid');
       el.classList.add('is-valid');
     } else {
-      fb.innerHTML = '<span class="text-danger fw-semibold"><i class="bi bi-exclamation-circle-fill me-1"></i>Must be 6 digits (e.g., 123456) or 6 digits + 1 letter (e.g., 123456A).</span>';
+      fb.innerHTML = '<span class="text-danger fw-semibold"><i class="bi bi-exclamation-circle-fill me-1"></i>Invalid: must be 6 digits (123456) or 6 digits + 1 letter (123456A).</span>';
       el.classList.remove('is-valid');
       el.classList.add('is-invalid');
     }
