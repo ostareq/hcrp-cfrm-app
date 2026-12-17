@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hcrp-cfrm-offline-v6';
+const CACHE_NAME = 'hcrp-cfrm-offline-v7';
 const ASSETS = [
   './',
   './index.html',
