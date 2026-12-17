@@ -1,8 +1,10 @@
-const CACHE_NAME = 'hcrp-cfrm-offline-v8';
+const CACHE_NAME = 'hcrp-cfrm-offline-v9';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
+  './icon-512.png',
+  './icon-512.png?v=2',
   'https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css',
   'https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css',
   'https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js'
