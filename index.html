@@ -22,7 +22,6 @@
     .kobo-tile { border-radius: 12px; border: none; box-shadow: 0 2px 8px rgba(0,0,0,0.07); transition: transform 0.1s; cursor: pointer; }
     .kobo-tile:active { transform: scale(0.98); }
 
-    /* KoboCollect Swipe Question Card */
     .kobo-slide-stage {
       min-height: 360px;
       touch-action: pan-y;
@@ -36,7 +35,6 @@
     .kobo-q-title { font-size: 1.15rem; font-weight: 700; color: #1e293b; margin: 10px 0 6px; }
     .kobo-q-hint { font-size: 0.84rem; color: #64748b; margin-bottom: 14px; }
 
-    /* Tap-to-Select Option Cards (Kobo Radio Style) */
     .kobo-opt-list { max-height: 310px; overflow-y: auto; padding-right: 2px; }
     .kobo-opt-item {
       display: flex; align-items: center; gap: 12px;
@@ -56,6 +54,17 @@
     .kobo-opt-item.selected .kobo-radio-circle::after {
       content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--primary);
     }
+
+    .autocomplete-box {
+      max-height: 220px; overflow-y: auto; border: 1px solid #cbd5e1;
+      border-radius: 10px; background: #fff; margin-top: 6px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    }
+    .autocomplete-row {
+      padding: 10px 12px; border-bottom: 1px solid #f1f5f9; cursor: pointer;
+    }
+    .autocomplete-row:last-child { border-bottom: none; }
+    .autocomplete-row:hover, .autocomplete-row:active { background: #eef3fb; }
 
     .kobo-input-lg { font-size: 1.05rem; padding: 12px 14px; border-radius: 10px; border: 2px solid #cbd5e1; }
     .kobo-input-lg:focus { border-color: var(--primary); box-shadow: none; }
@@ -91,12 +100,9 @@
     </li>
   </ul>
 
-  <!-- =====================================================================
-       MODE 1: KOBOCOLLECT-STYLE OFFLINE COLLECTOR
-       ===================================================================== -->
+  <!-- MODE 1: OFFLINE COLLECTOR -->
   <div id="viewOfflineCollector">
 
-    <!-- Kobo Home Tiles -->
     <div id="koboHomeMenu">
       <div class="row g-2 mb-3">
         <div class="col-6">
@@ -138,7 +144,6 @@
         </div>
       </div>
 
-      <!-- Auto-Sync Toggle & Manual Sync Bar -->
       <div class="card p-3 mb-3">
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
           <div class="form-check form-switch mb-0">
@@ -153,26 +158,22 @@
       </div>
     </div>
 
-    <!-- KOBOCOLLECT SWIPE QUESTIONNAIRE WIZARD -->
+    <!-- KOBOCOLLECT SWIPE WIZARD -->
     <div id="koboFormEditor" class="card p-3 d-none">
-      <!-- Top Wizard Bar -->
       <div class="d-flex justify-content-between align-items-center mb-2">
         <button class="btn btn-sm btn-outline-secondary" onclick="confirmExitWizard()"><i class="bi bi-x-lg"></i> Exit</button>
         <span class="fw-bold text-primary small" id="wizardStepIndicator">Prompt 1 of 19</span>
         <button class="btn btn-sm btn-outline-primary" onclick="openJumpModal()"><i class="bi bi-list-ul me-1"></i>Jump</button>
       </div>
 
-      <!-- Progress Bar -->
       <div class="progress mb-3" style="height: 6px;">
         <div class="progress-bar bg-primary" id="wizardProgressBar" style="width: 5%;"></div>
       </div>
 
       <input type="hidden" id="editLocalId">
 
-      <!-- Swipeable Question Stage -->
       <div id="koboSwipeStage" class="kobo-slide-stage"></div>
 
-      <!-- Bottom Kobo Navigation Buttons -->
       <div class="d-flex justify-content-between align-items-center border-top pt-3 mt-3 gap-2">
         <button type="button" class="btn btn-outline-secondary flex-fill py-2 fw-semibold" id="btnKoboPrev" onclick="prevQuestion()">
           <i class="bi bi-chevron-left me-1"></i>Previous
@@ -189,7 +190,7 @@
       </div>
     </div>
 
-    <!-- Kobo Queue Viewer (Drafts / Finalized / Sent) -->
+    <!-- QUEUE VIEWER -->
     <div id="koboQueueViewer" class="card p-3 d-none">
       <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3">
         <h6 class="fw-bold mb-0" id="queueViewerTitle">Saved Forms</h6>
@@ -203,9 +204,7 @@
 
   </div>
 
-  <!-- =====================================================================
-       MODE 2: ONLINE PORTAL & ROLE WORKSPACES
-       ===================================================================== -->
+  <!-- MODE 2: ONLINE PORTAL -->
   <div id="viewOnlinePortal" class="d-none">
     <div id="offlineWarningCard" class="alert alert-warning d-none">
       <i class="bi bi-wifi-off me-2"></i>You are currently <b>Offline</b>. Dashboard, Status Search, and Role Queues require an internet connection. Switch to <b>Offline Collector</b> to fill or edit reports offline.
@@ -217,7 +216,7 @@
 
 </div>
 
-<!-- JUMP TO QUESTION MODAL -->
+<!-- JUMP MODAL -->
 <div class="modal fade" id="jumpModal" tabindex="-1">
   <div class="modal-dialog modal-dialog-scrollable">
     <div class="modal-content">
@@ -238,44 +237,75 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script>
   // PASTE YOUR DEPLOYED GOOGLE APPS SCRIPT /exec URL HERE:
-  const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzeHmfK5IfbhETSHQ7DqaFZm8DeAK0QwasJ6FOPW0J1kjgwadhfIU8u63Gj6jAxhvFd/exec';
+  const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec';
 
   const STORAGE_KEYS = {
-    META: 'HCRP_CFRM_OFFLINE_META_V1',
+    META: 'HCRP_CFRM_OFFLINE_META_V2',
     RECORDS: 'HCRP_CFRM_OFFLINE_RECORDS_V1',
     AUTO_SYNC: 'HCRP_CFRM_AUTO_SYNC_V1'
   };
 
-  let LOCAL_META = { dropdowns: {}, focals: [], lastSync: '' };
+  // Built-in fallback matching your Reference_Dropdowns (Cols D, E, F) until synced online
+  const DEFAULT_LOCATIONS = [
+    { district: "Cox's Bazar", upazila: 'Ukhiya', camp: 'Camp 2E' },
+    { district: "Cox's Bazar", upazila: 'Ukhiya', camp: 'Camp 2W' },
+    { district: "Cox's Bazar", upazila: 'Ukhiya', camp: 'Camp 3' },
+    { district: "Cox's Bazar", upazila: 'Ukhiya', camp: 'Camp 4' },
+    { district: "Cox's Bazar", upazila: 'Ukhiya', camp: 'Camp 7' },
+    { district: 'Noakhali', upazila: 'Hatiya', camp: 'Bhasan Char' },
+    { district: "Cox's Bazar", upazila: 'Teknaf', camp: 'Host Community' },
+    { district: "Cox's Bazar", upazila: 'Ukhiya', camp: 'Host Community' }
+  ];
+
+  let LOCAL_META = { dropdowns: {}, locations: DEFAULT_LOCATIONS, focals: [], lastSync: '' };
   let CURRENT_ANSWERS = {};
   let CURRENT_STEP = 0;
   let FOCAL_SEARCH_TERM = '';
 
-  // KoboCollect Sequential Questions Definition
+  const FCN_REGEX = /^\d{6}[A-Za-z]?$/;
+
   const KOBO_QUESTIONS = [
-    { key: 'reportingByName', label: '1. Reporting by (Name)', type: 'text', required: true, hint: 'Enter full name of the staff/volunteer logging this report.' },
-    { key: 'reportingByRole', label: '2. Reporting by (Role)', type: 'text', required: true, hint: 'e.g., Community Mobilizer, MEAL Officer, Volunteer' },
+    { key: 'reportingByName', label: '1. Reporting by (Name)', type: 'reporter_autocomplete', required: true, hint: 'Start typing to pick from the User list, or type a new name if not listed.' },
+    { key: 'reportingByRole', label: '2. Reporting by (Role)', type: 'text', required: true, hint: 'Auto-filled when selected from User list; you can edit it anytime.' },
     { key: 'channelUsed', label: '3. Channel Used', type: 'select', dropdownKey: 'Channel Used', required: true, hint: 'Tap an option to select.' },
     { key: 'dateReported', label: '4. Date Reported', type: 'date', required: true, hint: 'Select the date this feedback/incident was reported.' },
-    { key: 'dateOfIncident', label: '5. Date of Incident', type: 'date', required: true, hint: 'Select the date when the incident occurred.' },
+    { key: 'dateOfIncident', label: '5. Date of Incident', type: 'date_max_today', required: true, hint: 'Select the incident date (cannot be a future date).' },
     { key: 'projectName', label: '6. Project Name', type: 'select', dropdownKey: 'Project Name', required: true, hint: 'Tap the relevant project.' },
     { key: 'sector', label: '7. Sector / Intervention', type: 'select', dropdownKey: 'Sector / Intervention', required: true, hint: 'Tap the relevant intervention sector.' },
-    { key: 'district', label: '8. District', type: 'select', dropdownKey: 'District', required: true, hint: 'Select District.' },
-    { key: 'upazila', label: '9. Upazila', type: 'select', dropdownKey: 'Upazila', required: true, hint: 'Select Upazila.' },
-    { key: 'camp', label: '10. Camp', type: 'select', dropdownKey: 'Camp', required: true, hint: 'Tap the Camp where the incident occurred.' },
+    { key: 'district', label: '8. District', type: 'loc_district', required: true, hint: 'Select District (filters Upazila and Camp automatically).' },
+    { key: 'upazila', label: '9. Upazila', type: 'loc_upazila', required: true, hint: 'Filtered by selected District.' },
+    { key: 'camp', label: '10. Camp', type: 'loc_camp', required: true, hint: 'Filtered by selected District & Upazila.' },
     { key: 'block', label: '11. Block / Sub-Block / Cluster', type: 'text', required: true, hint: 'Write Block, Sub-Block, or Cluster identifier.' },
     { key: 'reporterName', label: '12. Reporter / Complainant Name', type: 'text', required: true, hint: 'Write name of the complainant or feedback provider.' },
-    { key: 'fcnNumber', label: '13. FCN Number (Optional)', type: 'text', required: false, hint: 'Enter Family Counting Number if applicable, or swipe Next.' },
+    { key: 'fcnNumber', label: '13. FCN Number (Optional)', type: 'fcn', required: false, hint: 'Must be 6 digits (e.g., 123456) or 6 digits + 1 letter (e.g., 123456A).' },
     { key: 'gender', label: '14. Gender', type: 'select', dropdownKey: 'Gender', required: true, hint: 'Tap to select Gender.' },
     { key: 'ageGroup', label: '15. Age Group', type: 'select', dropdownKey: 'Age Group', required: true, hint: 'Tap to select Age Group.' },
     { key: 'implicatedParties', label: '16. Implicated Parties', type: 'select', dropdownKey: 'Implicated Parties', required: true, hint: 'Tap to select Implicated Parties.' },
-    { key: 'assignedFocal', label: '17. Assigned Person / Focal (Verifier)', type: 'focal_select', required: true, hint: 'Search and tap the Verifier who will verify this report.' },
+    { key: 'assignedFocal', label: '17. Assigned Person / Focal (Verifier)', type: 'focal_select', required: true, hint: 'Start typing to search and select the Verifier from the User list.' },
     { key: 'details', label: '18. Feedback / Complaint / Incident Details', type: 'textarea', required: true, hint: 'Describe the incident or feedback clearly.' },
     { key: '__FINAL_SCREEN__', label: 'End of Form — Full Review & Finalize', type: 'summary', required: false, hint: 'Check all answers below before finalizing or saving as draft.' }
   ];
 
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+
+  function getTodayISO() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function getLocationRows() {
+    return (LOCAL_META.locations && LOCAL_META.locations.length > 0)
+      ? LOCAL_META.locations
+      : DEFAULT_LOCATIONS;
+  }
+
+  function uniqueValues(arr) {
+    return [...new Set(arr.filter(Boolean))];
   }
 
   window.onload = function() {
@@ -299,7 +329,6 @@
     }
   };
 
-  /* ================= TOUCH SWIPE GESTURES (LEFT / RIGHT) ================= */
   function bindSwipeGestures() {
     const stage = document.getElementById('koboSwipeStage');
     let touchStartX = 0;
@@ -356,11 +385,18 @@
     }
   }
 
-  /* ================= OFFLINE METADATA CACHE ================= */
   function loadCachedMeta() {
     try {
       const raw = localStorage.getItem(STORAGE_KEYS.META);
-      if (raw) LOCAL_META = JSON.parse(raw);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        LOCAL_META = {
+          dropdowns: parsed.dropdowns || {},
+          locations: (parsed.locations && parsed.locations.length > 0) ? parsed.locations : DEFAULT_LOCATIONS,
+          focals: parsed.focals || [],
+          lastSync: parsed.lastSync || ''
+        };
+      }
     } catch (e) {}
     if (LOCAL_META.lastSync) {
       document.getElementById('lastMetaSyncNote').innerText = `Lists synced: ${LOCAL_META.lastSync}`;
@@ -381,12 +417,13 @@
         if (res.success && res.data) {
           LOCAL_META = {
             dropdowns: res.data.dropdowns || {},
+            locations: (res.data.locations && res.data.locations.length > 0) ? res.data.locations : DEFAULT_LOCATIONS,
             focals: res.data.focals || [],
             lastSync: new Date().toLocaleString()
           };
           localStorage.setItem(STORAGE_KEYS.META, JSON.stringify(LOCAL_META));
           document.getElementById('lastMetaSyncNote').innerText = `Lists synced: ${LOCAL_META.lastSync}`;
-          if (!silent) alert('Dropdowns and Staff Verifier list synced for offline use.');
+          if (!silent) alert('Dropdowns, Locations, and Staff list synced for offline use.');
         }
       })
       .catch(() => {
@@ -394,13 +431,12 @@
       });
   }
 
-  /* ================= KOBOCOLLECT WIZARD RENDERING ================= */
+  /* ================= KOBOCOLLECT WIZARD ================= */
   function openBlankForm() {
     document.getElementById('editLocalId').value = '';
-    const todayStr = new Date().toISOString().slice(0, 10);
     CURRENT_ANSWERS = {
       reportingByName: '', reportingByRole: '', channelUsed: '',
-      dateReported: todayStr, dateOfIncident: '',
+      dateReported: getTodayISO(), dateOfIncident: '',
       projectName: '', sector: '', district: '', upazila: '', camp: '',
       block: '', reporterName: '', fcnNumber: '', gender: '', ageGroup: '',
       implicatedParties: '', assignedFocal: '', details: ''
@@ -415,7 +451,7 @@
     if (!rec) return;
     document.getElementById('editLocalId').value = rec.localId;
     CURRENT_ANSWERS = Object.assign({}, rec.payload);
-    FOCAL_SEARCH_TERM = '';
+    FOCAL_SEARCH_TERM = CURRENT_ANSWERS.assignedFocal || '';
     CURRENT_STEP = 0;
     showWizardView();
   }
@@ -430,10 +466,29 @@
   function captureCurrentInputValue() {
     const q = KOBO_QUESTIONS[CURRENT_STEP];
     if (!q) return;
-    if (q.type === 'text' || q.type === 'date' || q.type === 'textarea') {
+    if (['text', 'date', 'date_max_today', 'textarea', 'fcn', 'reporter_autocomplete'].includes(q.type)) {
       const el = document.getElementById('koboActiveInput');
-      if (el) CURRENT_ANSWERS[q.key] = el.value;
+      if (el) CURRENT_ANSWERS[q.key] = q.type === 'fcn' ? el.value.trim().toUpperCase() : el.value;
     }
+  }
+
+  function validateQuestionValue(q, rawValue) {
+    const v = String(rawValue || '').trim();
+    if (q.required && !v) {
+      return `"${q.label}" is mandatory. Please answer before moving forward (or tap Save icon to save a Draft).`;
+    }
+    if (q.type === 'date_max_today' && v) {
+      const today = getTodayISO();
+      if (v > today) {
+        return `Date of Incident cannot be greater than today (${today}).`;
+      }
+    }
+    if (q.type === 'fcn' && v) {
+      if (!FCN_REGEX.test(v)) {
+        return 'FCN Number must be either 6 digits (e.g., 123456) or 6 digits followed by 1 letter (e.g., 123456A).';
+      }
+    }
+    return null;
   }
 
   function renderCurrentQuestion() {
@@ -444,13 +499,7 @@
     document.getElementById('wizardStepIndicator').innerText = `Prompt ${CURRENT_STEP + 1} of ${total}`;
     document.getElementById('wizardProgressBar').style.width = `${pct}%`;
     document.getElementById('btnKoboPrev').disabled = (CURRENT_STEP === 0);
-
-    const nextBtn = document.getElementById('btnKoboNext');
-    if (CURRENT_STEP === total - 1) {
-      nextBtn.classList.add('d-none');
-    } else {
-      nextBtn.classList.remove('d-none');
-    }
+    document.getElementById('btnKoboNext').classList.toggle('d-none', CURRENT_STEP === total - 1);
 
     const stage = document.getElementById('koboSwipeStage');
     const val = CURRENT_ANSWERS[q.key] || '';
@@ -465,94 +514,133 @@
       <div class="kobo-q-hint">${q.hint}</div>
     `;
 
+    // 1. Reporting by (Name) — Autocomplete from User list + allow typing new
+    if (q.type === 'reporter_autocomplete') {
+      bodyHtml += `
+        <input type="text" id="koboActiveInput" class="form-control kobo-input-lg"
+               placeholder="Start typing name (or enter new name)..."
+               value="${escapeHtml(val)}"
+               autocomplete="off"
+               oninput="onReporterNameInput(this.value)">
+        <div id="reporterSuggestions" class="autocomplete-box d-none"></div>
+        <div id="reporterMatchedNote" class="small text-success mt-2"></div>
+      `;
+      stage.innerHTML = bodyHtml;
+      if (val) updateReporterSuggestions(val, false);
+      return;
+    }
+
+    // 2. Standard text
     if (q.type === 'text') {
       bodyHtml += `<input type="text" id="koboActiveInput" class="form-control kobo-input-lg" placeholder="Tap here to write..." value="${escapeHtml(val)}">`;
     }
+    // 3. Date
     else if (q.type === 'date') {
       bodyHtml += `<input type="date" id="koboActiveInput" class="form-control kobo-input-lg" value="${escapeHtml(val)}">`;
     }
+    // 4. Date of Incident (<= today)
+    else if (q.type === 'date_max_today') {
+      const today = getTodayISO();
+      bodyHtml += `<input type="date" id="koboActiveInput" class="form-control kobo-input-lg" max="${today}" value="${escapeHtml(val)}">
+        <div class="small text-muted mt-2"><i class="bi bi-info-circle me-1"></i>Maximum allowed date: <strong>${today}</strong></div>`;
+    }
+    // 5. FCN Number (6 digits or 6 digits + 1 letter)
+    else if (q.type === 'fcn') {
+      bodyHtml += `
+        <input type="text" id="koboActiveInput" class="form-control kobo-input-lg text-uppercase"
+               maxlength="7" placeholder="e.g., 123456 or 123456A"
+               value="${escapeHtml(val)}"
+               oninput="validateFcnLive(this)">
+        <div id="fcnLiveFeedback" class="small mt-2"></div>
+      `;
+      stage.innerHTML = bodyHtml;
+      if (val) validateFcnLive(document.getElementById('koboActiveInput'));
+      return;
+    }
+    // 6. Textarea
     else if (q.type === 'textarea') {
       bodyHtml += `<textarea id="koboActiveInput" class="form-control kobo-input-lg" rows="5" placeholder="Write detailed description here...">${escapeHtml(val)}</textarea>`;
     }
+    // 7. Standard Dropdown Select
     else if (q.type === 'select') {
       const options = (LOCAL_META.dropdowns && LOCAL_META.dropdowns[q.dropdownKey]) || [];
-      if (options.length === 0) {
-        bodyHtml += `<div class="alert alert-warning small">No cached options for <b>${q.dropdownKey}</b>. Connect online and tap the sync icon (<i class="bi bi-arrow-repeat"></i>) at top right, or type manually below:</div>
-          <input type="text" id="koboActiveInput" class="form-control kobo-input-lg" value="${escapeHtml(val)}" placeholder="Enter value...">`;
-      } else {
-        bodyHtml += `<div class="kobo-opt-list">` + options.map(opt => {
-          const isSel = (val === opt);
-          const safeOpt = opt.replace(/'/g, "\\'").replace(/"/g, '&quot;');
-          return `<div class="kobo-opt-item ${isSel ? 'selected' : ''}" onclick="selectKoboOption('${q.key}', '${safeOpt}')">
-            <div class="kobo-radio-circle"></div>
-            <div>${escapeHtml(opt)}</div>
-          </div>`;
-        }).join('') + `</div>`;
-      }
+      bodyHtml += renderOptionList(q.key, options, val, q.dropdownKey);
     }
+    // 8. Cascading District
+    else if (q.type === 'loc_district') {
+      const options = uniqueValues(getLocationRows().map(r => r.district));
+      bodyHtml += renderLocationOptionList('district', options, val, 'District');
+    }
+    // 9. Cascading Upazila (filtered by District)
+    else if (q.type === 'loc_upazila') {
+      const dist = CURRENT_ANSWERS.district;
+      const rows = getLocationRows().filter(r => !dist || r.district === dist);
+      const options = uniqueValues(rows.map(r => r.upazila));
+      bodyHtml += (dist ? `<div class="small text-primary mb-2">Showing Upazilas for <strong>${escapeHtml(dist)}</strong></div>` : '') +
+        renderLocationOptionList('upazila', options, val, 'Upazila');
+    }
+    // 10. Cascading Camp (filtered by District + Upazila)
+    else if (q.type === 'loc_camp') {
+      const dist = CURRENT_ANSWERS.district;
+      const upz = CURRENT_ANSWERS.upazila;
+      const rows = getLocationRows().filter(r => (!dist || r.district === dist) && (!upz || r.upazila === upz));
+      const options = uniqueValues(rows.map(r => r.camp));
+      bodyHtml += (upz ? `<div class="small text-primary mb-2">Showing Camps for <strong>${escapeHtml(upz)}</strong>${dist ? ` (${escapeHtml(dist)})` : ''}</div>` : '') +
+        renderLocationOptionList('camp', options, val, 'Camp');
+    }
+    // 11. Assigned Person / Focal (Verifier) — Search-as-you-type autocomplete
     else if (q.type === 'focal_select') {
-      const allFocals = LOCAL_META.focals || [];
-      const filtered = FOCAL_SEARCH_TERM
-        ? allFocals.filter(f =>
-            (f.name || '').toLowerCase().includes(FOCAL_SEARCH_TERM) ||
-            (f.designation || '').toLowerCase().includes(FOCAL_SEARCH_TERM) ||
-            (f.camp || '').toLowerCase().includes(FOCAL_SEARCH_TERM)
-          )
-        : allFocals;
-
       bodyHtml += `
         <div class="input-group mb-2">
           <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
-          <input type="text" id="koboFocalSearchInput" class="form-control" placeholder="Search verifier by name, role or camp..." value="${escapeHtml(FOCAL_SEARCH_TERM)}" oninput="onKoboFocalSearch(this.value)">
+          <input type="text" id="koboFocalSearchInput" class="form-control kobo-input-lg"
+                 style="border-left:0;"
+                 placeholder="Type name, role, camp or block..."
+                 value="${escapeHtml(FOCAL_SEARCH_TERM || val)}"
+                 autocomplete="off"
+                 oninput="onKoboFocalSearch(this.value)">
         </div>
-        <div class="kobo-opt-list">` +
-        filtered.map(f => {
-          const isSel = (val === f.name);
-          const safeName = f.name.replace(/'/g, "\\'").replace(/"/g, '&quot;');
-          const sub = [f.designation, f.project, f.camp].filter(Boolean).join(' • ');
-          return `<div class="kobo-opt-item ${isSel ? 'selected' : ''}" onclick="selectKoboOption('assignedFocal', '${safeName}')">
-            <div class="kobo-radio-circle"></div>
-            <div>
-              <div>${escapeHtml(f.name)}</div>
-              ${sub ? `<div class="small text-muted fw-normal">${escapeHtml(sub)}</div>` : ''}
-            </div>
-          </div>`;
-        }).join('') + `</div>`;
+        ${val ? `<div class="small text-success fw-semibold mb-2"><i class="bi bi-check-circle-fill me-1"></i>Selected: ${escapeHtml(val)}</div>` : ''}
+        <div id="koboFocalList" class="kobo-opt-list"></div>
+      `;
+      stage.innerHTML = bodyHtml;
+      renderFocalSuggestions(FOCAL_SEARCH_TERM || val);
+      return;
     }
+    // 12. Summary / Finalize Review Screen
     else if (q.type === 'summary') {
-      const missing = getMissingRequiredQuestions();
+      const invalidItems = getInvalidQuestions();
       const reviewRows = KOBO_QUESTIONS
         .filter(item => item.type !== 'summary')
         .map((item, idx) => {
           const rawVal = String(CURRENT_ANSWERS[item.key] || '').trim();
-          const isMissing = item.required && !rawVal;
+          const errMsg = validateQuestionValue(item, rawVal);
           return `
-            <div class="d-flex justify-content-between align-items-start py-2 border-bottom ${isMissing ? 'bg-danger bg-opacity-10 px-2 rounded' : ''}"
+            <div class="d-flex justify-content-between align-items-start py-2 border-bottom ${errMsg ? 'bg-danger bg-opacity-10 px-2 rounded' : ''}"
                  style="cursor:pointer;" onclick="CURRENT_STEP=${idx}; renderCurrentQuestion();">
               <div class="pe-2">
                 <div class="small text-muted fw-semibold">${item.label}</div>
-                <div class="${isMissing ? 'text-danger fw-bold' : 'text-dark fw-semibold'}">
+                <div class="${errMsg ? 'text-danger fw-bold' : 'text-dark fw-semibold'}">
                   ${rawVal ? escapeHtml(rawVal) : (item.required ? 'Missing (Tap to fill)' : 'Not provided')}
                 </div>
+                ${errMsg && rawVal ? `<div class="small text-danger">${escapeHtml(errMsg)}</div>` : ''}
               </div>
               <span class="badge bg-light text-primary border mt-1"><i class="bi bi-pencil"></i> Edit</span>
             </div>`;
         }).join('');
 
       bodyHtml += `
-        <div class="p-2 px-3 rounded border mb-3 ${missing.length === 0 ? 'bg-success bg-opacity-10 border-success' : 'bg-danger bg-opacity-10 border-danger'}">
-          ${missing.length === 0
-            ? `<div class="text-success fw-bold small"><i class="bi bi-check-circle-fill me-1"></i>All 17 mandatory questions completed. Review your entries below before finalizing:</div>`
-            : `<div class="text-danger fw-bold small"><i class="bi bi-exclamation-triangle-fill me-1"></i>${missing.length} mandatory field(s) missing — tap any highlighted row below to complete it:</div>`
+        <div class="p-2 px-3 rounded border mb-3 ${invalidItems.length === 0 ? 'bg-success bg-opacity-10 border-success' : 'bg-danger bg-opacity-10 border-danger'}">
+          ${invalidItems.length === 0
+            ? `<div class="text-success fw-bold small"><i class="bi bi-check-circle-fill me-1"></i>All mandatory & validated fields are complete. Review below before finalizing:</div>`
+            : `<div class="text-danger fw-bold small"><i class="bi bi-exclamation-triangle-fill me-1"></i>${invalidItems.length} field(s) need attention — tap any highlighted row to fix:</div>`
           }
         </div>
-
         <div class="border rounded bg-white px-3 py-1 mb-3" style="max-height: 330px; overflow-y: auto;">
           ${reviewRows}
         </div>
-
         <div class="d-grid gap-2">
-          <button type="button" class="btn btn-success btn-lg fw-bold" ${missing.length > 0 ? 'disabled' : ''} onclick="saveOfflineRecord('FINALIZED')">
+          <button type="button" class="btn btn-success btn-lg fw-bold" ${invalidItems.length > 0 ? 'disabled' : ''} onclick="saveOfflineRecord('FINALIZED')">
             <i class="bi bi-check2-circle me-2"></i>Confirm & Finalize Report
           </button>
           <button type="button" class="btn btn-warning fw-bold" onclick="saveOfflineRecord('DRAFT')">
@@ -565,33 +653,196 @@
     stage.innerHTML = bodyHtml;
   }
 
-  function selectKoboOption(key, value) {
+  function renderOptionList(key, options, val, label) {
+    if (!options.length) {
+      return `<div class="alert alert-warning small">No cached options for <b>${label}</b>. Connect online and tap sync (<i class="bi bi-arrow-repeat"></i>), or type manually:</div>
+        <input type="text" id="koboActiveInput" class="form-control kobo-input-lg" value="${escapeHtml(val)}" placeholder="Enter value...">`;
+    }
+    return `<div class="kobo-opt-list">` + options.map(opt => {
+      const isSel = (val === opt);
+      const safeOpt = opt.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+      return `<div class="kobo-opt-item ${isSel ? 'selected' : ''}" onclick="selectKoboOption('${key}', '${safeOpt}')">
+        <div class="kobo-radio-circle"></div>
+        <div>${escapeHtml(opt)}</div>
+      </div>`;
+    }).join('') + `</div>`;
+  }
+
+  function renderLocationOptionList(key, options, val, label) {
+    if (!options.length) {
+      return `<div class="alert alert-warning small">No matching ${label} found for the selected location. Go back and check your selection.</div>`;
+    }
+    return `<div class="kobo-opt-list">` + options.map(opt => {
+      const isSel = (val === opt);
+      const safeOpt = opt.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+      return `<div class="kobo-opt-item ${isSel ? 'selected' : ''}" onclick="selectLocationOption('${key}', '${safeOpt}')">
+        <div class="kobo-radio-circle"></div>
+        <div>${escapeHtml(opt)}</div>
+      </div>`;
+    }).join('') + `</div>`;
+  }
+
+  function selectLocationOption(key, value) {
+    const prev = CURRENT_ANSWERS[key];
     CURRENT_ANSWERS[key] = value;
+
+    // Reset child location fields when parent changes to avoid mismatched combinations
+    if (key === 'district' && prev !== value) {
+      CURRENT_ANSWERS.upazila = '';
+      CURRENT_ANSWERS.camp = '';
+    } else if (key === 'upazila' && prev !== value) {
+      CURRENT_ANSWERS.camp = '';
+    }
+
     renderCurrentQuestion();
     setTimeout(() => {
       if (CURRENT_STEP < KOBO_QUESTIONS.length - 1) {
         CURRENT_STEP++;
         renderCurrentQuestion();
       }
-    }, 220);
+    }, 200);
   }
 
-  function onKoboFocalSearch(term) {
-    FOCAL_SEARCH_TERM = String(term || '').trim().toLowerCase();
-    renderCurrentQuestion();
-    const inp = document.getElementById('koboFocalSearchInput');
-    if (inp) {
-      inp.focus();
-      inp.setSelectionRange(inp.value.length, inp.value.length);
+  /* ================= 1 & 2. REPORTING BY (NAME) AUTOCOMPLETE + AUTOFILL ROLE ================= */
+  function onReporterNameInput(val) {
+    CURRENT_ANSWERS.reportingByName = val;
+    updateReporterSuggestions(val, true);
+  }
+
+  function updateReporterSuggestions(query, showList) {
+    const box = document.getElementById('reporterSuggestions');
+    const note = document.getElementById('reporterMatchedNote');
+    if (!box) return;
+
+    const term = String(query || '').trim().toLowerCase();
+    const allStaff = LOCAL_META.focals || [];
+    if (!term || !showList) {
+      box.classList.add('d-none');
+      if (note) note.innerHTML = '';
+      return;
     }
+
+    const matches = allStaff.filter(f =>
+      (f.name || '').toLowerCase().includes(term) ||
+      (f.designation || '').toLowerCase().includes(term)
+    ).slice(0, 10);
+
+    if (matches.length === 0) {
+      box.classList.add('d-none');
+      if (note) note.innerHTML = `<span class="text-muted"><i class="bi bi-pencil-fill me-1"></i>Not in User list — will save as new name.</span>`;
+      return;
+    }
+
+    if (note) note.innerHTML = '';
+    box.classList.remove('d-none');
+    box.innerHTML = matches.map(f => {
+      const safeName = (f.name || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+      const safeDesig = (f.designation || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+      return `<div class="autocomplete-row" onclick="pickReporterStaff('${safeName}', '${safeDesig}')">
+        <div class="fw-semibold text-dark">${escapeHtml(f.name)}</div>
+        ${f.designation ? `<div class="small text-muted">${escapeHtml(f.designation)}</div>` : ''}
+      </div>`;
+    }).join('');
+  }
+
+  function pickReporterStaff(name, designation) {
+    CURRENT_ANSWERS.reportingByName = name;
+    if (designation) {
+      CURRENT_ANSWERS.reportingByRole = designation; // Autofill Role (remains editable on Step 2)
+    }
+    const inp = document.getElementById('koboActiveInput');
+    if (inp) inp.value = name;
+    const box = document.getElementById('reporterSuggestions');
+    if (box) box.classList.add('d-none');
+    const note = document.getElementById('reporterMatchedNote');
+    if (note) note.innerHTML = `<i class="bi bi-check-circle-fill me-1"></i>Selected from User list. Role auto-filled as: <strong>${escapeHtml(designation || '—')}</strong> (editable on next step).`;
+  }
+
+  /* ================= 5. FCN LIVE VALIDATION ================= */
+  function validateFcnLive(el) {
+    if (!el) return;
+    const v = el.value.trim().toUpperCase();
+    CURRENT_ANSWERS.fcnNumber = v;
+    const fb = document.getElementById('fcnLiveFeedback');
+    if (!fb) return;
+
+    if (!v) {
+      fb.innerHTML = '<span class="text-muted">Optional — leave blank if not applicable.</span>';
+      el.classList.remove('is-invalid', 'is-valid');
+    } else if (FCN_REGEX.test(v)) {
+      fb.innerHTML = '<span class="text-success fw-semibold"><i class="bi bi-check-circle-fill me-1"></i>Valid FCN format.</span>';
+      el.classList.remove('is-invalid');
+      el.classList.add('is-valid');
+    } else {
+      fb.innerHTML = '<span class="text-danger fw-semibold"><i class="bi bi-exclamation-circle-fill me-1"></i>Must be 6 digits (e.g., 123456) or 6 digits + 1 letter (e.g., 123456A).</span>';
+      el.classList.remove('is-valid');
+      el.classList.add('is-invalid');
+    }
+  }
+
+  /* ================= 6. ASSIGNED FOCAL (VERIFIER) SEARCH AUTOCOMPLETE ================= */
+  function onKoboFocalSearch(term) {
+    FOCAL_SEARCH_TERM = String(term || '');
+    renderFocalSuggestions(FOCAL_SEARCH_TERM);
+  }
+
+  function renderFocalSuggestions(term) {
+    const listBox = document.getElementById('koboFocalList');
+    if (!listBox) return;
+
+    const q = String(term || '').trim().toLowerCase();
+    const allFocals = LOCAL_META.focals || [];
+    const filtered = q
+      ? allFocals.filter(f =>
+          (f.name || '').toLowerCase().includes(q) ||
+          (f.designation || '').toLowerCase().includes(q) ||
+          (f.project || '').toLowerCase().includes(q) ||
+          (f.camp || '').toLowerCase().includes(q) ||
+          (f.block || '').toLowerCase().includes(q)
+        )
+      : allFocals;
+
+    if (filtered.length === 0) {
+      listBox.innerHTML = `<div class="text-muted small p-3 text-center">No matching verifier found for "<b>${escapeHtml(term)}</b>".</div>`;
+      return;
+    }
+
+    const selected = CURRENT_ANSWERS.assignedFocal || '';
+    listBox.innerHTML = filtered.map(f => {
+      const isSel = (selected === f.name);
+      const safeName = (f.name || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+      const sub = [f.designation, f.project, f.camp, f.block ? `Block: ${f.block}` : ''].filter(Boolean).join(' • ');
+      return `<div class="kobo-opt-item ${isSel ? 'selected' : ''}" onclick="selectKoboOption('assignedFocal', '${safeName}')">
+        <div class="kobo-radio-circle"></div>
+        <div>
+          <div>${escapeHtml(f.name)}</div>
+          ${sub ? `<div class="small text-muted fw-normal">${escapeHtml(sub)}</div>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function selectKoboOption(key, value) {
+    CURRENT_ANSWERS[key] = value;
+    if (key === 'assignedFocal') FOCAL_SEARCH_TERM = value;
+    renderCurrentQuestion();
+    setTimeout(() => {
+      if (CURRENT_STEP < KOBO_QUESTIONS.length - 1) {
+        CURRENT_STEP++;
+        renderCurrentQuestion();
+      }
+    }, 200);
   }
 
   function nextQuestion() {
     captureCurrentInputValue();
     const q = KOBO_QUESTIONS[CURRENT_STEP];
-    if (q && q.required && !String(CURRENT_ANSWERS[q.key] || '').trim()) {
-      alert(`"${q.label}" is mandatory. Please answer before moving forward (or tap Save icon to save a Draft).`);
-      return;
+    if (q) {
+      const err = validateQuestionValue(q, CURRENT_ANSWERS[q.key]);
+      if (err) {
+        alert(err);
+        return;
+      }
     }
     if (CURRENT_STEP < KOBO_QUESTIONS.length - 1) {
       CURRENT_STEP++;
@@ -613,9 +864,10 @@
     box.innerHTML = KOBO_QUESTIONS.map((q, idx) => {
       if (q.type === 'summary') return '';
       const ans = String(CURRENT_ANSWERS[q.key] || '').trim();
-      const statusIcon = ans
-        ? '<i class="bi bi-check-circle-fill text-success"></i>'
-        : (q.required ? '<i class="bi bi-exclamation-circle text-danger"></i>' : '<i class="bi bi-circle text-muted"></i>');
+      const err = validateQuestionValue(q, ans);
+      const statusIcon = err
+        ? '<i class="bi bi-exclamation-circle text-danger"></i>'
+        : (ans ? '<i class="bi bi-check-circle-fill text-success"></i>' : '<i class="bi bi-circle text-muted"></i>');
       return `<div class="d-flex justify-content-between align-items-center p-2 border-bottom" style="cursor:pointer;" onclick="jumpToStep(${idx})">
         <div>
           <div class="fw-semibold small">${q.label}</div>
@@ -645,15 +897,15 @@
     saveOfflineRecord('DRAFT');
   }
 
-  function getMissingRequiredQuestions() {
-    return KOBO_QUESTIONS.filter(q => q.required && !String(CURRENT_ANSWERS[q.key] || '').trim());
+  function getInvalidQuestions() {
+    return KOBO_QUESTIONS.filter(q => q.type !== 'summary' && validateQuestionValue(q, CURRENT_ANSWERS[q.key]) !== null);
   }
 
   function escapeHtml(str) {
     return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
-  /* ================= KOBOCOLLECT LOCAL STORAGE & SYNC ================= */
+  /* ================= STORAGE & SYNC ================= */
   function getLocalRecords() {
     try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.RECORDS) || '[]'); }
     catch (e) { return []; }
@@ -682,9 +934,9 @@
     captureCurrentInputValue();
 
     if (targetStatus === 'FINALIZED') {
-      const missing = getMissingRequiredQuestions();
-      if (missing.length > 0) {
-        alert('Cannot finalize yet. Please complete:\n• ' + missing.map(m => m.label).join('\n• '));
+      const invalid = getInvalidQuestions();
+      if (invalid.length > 0) {
+        alert('Cannot finalize yet. Please fix:\n• ' + invalid.map(m => m.label).join('\n• '));
         return;
       }
     }
