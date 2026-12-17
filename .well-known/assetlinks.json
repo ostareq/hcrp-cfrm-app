@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.ostareq.twa",
+        "sha256_cert_fingerprints": ["CF:00:D3:74:41:02:DF:A7:E0:8C:8C:73:E3:1C:54:F6:12:20:27:35:5E:E3:D0:8C:C6:DF:3F:25:63:00:F7:91"]
+      }
+    }]
